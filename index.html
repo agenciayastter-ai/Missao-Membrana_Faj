@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Missão Membrana | 3 Fases</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body{
+      margin:0;font-family:Arial,Helvetica,sans-serif;color:#ecf6ff;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(34,211,238,.18), transparent 25%),
+        radial-gradient(circle at 80% 10%, rgba(16,185,129,.12), transparent 22%),
+        linear-gradient(180deg, #07111c 0%, #081522 45%, #06101c 100%);
+    }
+    .page{max-width:1450px;margin:0 auto;padding:14px}
+    .hero{
+      border:1px solid rgba(56,189,248,.22);
+      background:linear-gradient(90deg,#0a1321 0%,#102843 50%,#0a2137 100%);
+      border-radius:26px;padding:18px 20px;box-shadow:0 20px 45px rgba(0,0,0,.28);margin-bottom:14px;
+    }
+    .hero small{display:inline-block;text-transform:uppercase;letter-spacing:.22em;color:#7dd3fc;font-weight:700;font-size:11px}
+    .hero h1{margin:10px 0 4px;font-size:34px}
+    .hero p{margin:6px 0;color:#d7e9f6;line-height:1.55;font-size:14px}
+    .layout{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;align-items:start}
+    @media (max-width:1050px){.layout{grid-template-columns:1fr}}
+    .panel,.card{background:rgba(13,23,38,.96);border:1px solid #21344d;border-radius:24px;box-shadow:0 14px 32px rgba(0,0,0,.22)}
+    .panel{overflow:hidden}
+    .panel-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;background:rgba(2,6,23,.55);border-bottom:1px solid #21344d}
+    .panel-header h2{margin:0;font-size:18px}
+    .panel-header p{margin:4px 0 0;color:#97adc2;font-size:11px}
+    .btn{border:0;border-radius:14px;padding:10px 14px;font-weight:700;cursor:pointer;color:#fff;background:#1d3047}
+    .btn.primary{background:linear-gradient(180deg,#0ea5e9,#0284c7)}
+    .phasebar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px;background:#0a1220;border-bottom:1px solid #21344d}
+    .phase-chip{padding:10px 12px;border-radius:14px;background:#101b2b;border:1px solid #223249;font-size:12px;font-weight:700;text-align:center;color:#9ecae1}
+    .phase-chip.active{background:rgba(14,165,233,.16);border-color:rgba(56,189,248,.45);color:#e0f2fe}
+    .phase-chip.done{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);color:#bbf7d0}
+    .world-shell{
+      overflow-x:auto; overflow-y:hidden; height:620px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.03), transparent 18%),
+        linear-gradient(180deg, #07121d 0%, #0a1826 34%, #0b1421 100%);
+    }
+    .world{position:relative;width:1800px;height:620px}
+    .bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(56,189,248,.05) 1px, transparent 1px),linear-gradient(90deg, rgba(56,189,248,.05) 1px, transparent 1px);background-size:44px 44px;opacity:.55}
+    .ground,.platform,.pump,.item,.hazard,.checkpoint,.player,.decor{position:absolute}
+    .ground{background:linear-gradient(180deg,#1b2635,#111827);border-top:2px solid rgba(16,185,129,.35)}
+    .platform{background:linear-gradient(180deg,#475569,#334155);border:1px solid rgba(56,189,248,.24);border-radius:18px;box-shadow:0 10px 22px rgba(8,145,178,.1), inset 0 2px 0 rgba(255,255,255,.08)}
+    .platform:before{content:"";position:absolute;left:10px;right:10px;top:5px;height:3px;background:rgba(255,255,255,.12);border-radius:999px}
+    .pump{width:170px;height:260px;border-radius:26px;border:2px solid rgba(56,189,248,.75);background:linear-gradient(180deg,rgba(8,145,178,.18),rgba(6,182,212,.06));box-shadow:0 0 44px rgba(34,211,238,.16);padding:12px}
+    .pump .tag{font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:#7dd3fc}
+    .pump h3{margin:8px 0 0;font-size:22px}
+    .pump p{font-size:12px;color:#d6e5f3;line-height:1.5;margin-top:14px}
+    .pump .state{margin-top:16px;padding:10px 12px;border-radius:14px;font-size:12px;font-weight:700}
+    .state.waiting{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.28);color:#fcd34d}
+    .state.on{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.28);color:#86efac}
+    .item{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;box-shadow:0 8px 16px rgba(0,0,0,.22);animation:floaty 1.8s ease-in-out infinite}
+    @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    .atp{width:24px;height:24px;border-radius:999px;background:#facc15;color:#111827;border:1px solid #fde68a;font-size:10px}
+    .na,.k{width:30px;height:30px;border-radius:999px;color:#fff}
+    .na{background:#f43f5e;border:1px solid #fecdd3}
+    .k{background:#10b981;border:1px solid #bbf7d0}
+    .hazard{border-radius:16px;border:1px solid rgba(232,121,249,.3);background:linear-gradient(90deg,rgba(192,38,211,.34),rgba(139,92,246,.34));color:#fae8ff;display:flex;align-items:center;justify-content:center;font-size:9px;text-transform:uppercase;letter-spacing:.12em}
+    .checkpoint{top:105px;font-size:9px;color:rgba(125,211,252,.62);text-transform:uppercase;letter-spacing:.15em}
+    .decor.monitor{background:linear-gradient(180deg, rgba(56,189,248,.16), rgba(56,189,248,.06));border:1px solid rgba(56,189,248,.22);border-radius:18px}
+    .decor.tube{background:linear-gradient(180deg,rgba(16,185,129,.2),rgba(16,185,129,.05));border:1px solid rgba(16,185,129,.22);border-radius:14px}
+    .player{width:46px;height:74px;filter:drop-shadow(0 0 12px rgba(34,211,238,.18))}
+    .coat{position:absolute;left:7px;right:7px;bottom:2px;height:42px;background:linear-gradient(180deg,#eef6ff,#dbeafe);border:1px solid #e2e8f0;border-radius:14px 14px 12px 12px}
+    .shirt{position:absolute;left:14px;right:14px;bottom:18px;height:28px;background:linear-gradient(180deg,#0ea5e9,#0284c7);border-radius:12px}
+    .head{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:24px;height:24px;background:#f3c9a7;border-radius:999px;border:1px solid rgba(255,255,255,.4)}
+    .hair{position:absolute;left:50%;top:0;transform:translateX(-50%);width:26px;height:14px;background:#0f172a;border-radius:10px 10px 6px 6px}
+    .arm-l,.arm-r{position:absolute;top:34px;width:8px;height:24px;background:#eef6ff;border-radius:8px}
+    .arm-l{left:3px}.arm-r{right:3px}
+    .leg-l,.leg-r{position:absolute;bottom:-2px;width:9px;height:22px;background:#0f172a;border-radius:8px}
+    .leg-l{left:14px}.leg-r{right:14px}
+    .badge{position:absolute;right:10px;bottom:26px;width:8px;height:8px;background:#10b981;border-radius:999px}
+    .sidebar{display:grid;gap:14px;position:sticky;top:14px}
+    @media (max-width:1050px){.sidebar{position:static}}
+    .card{padding:16px}
+    .card h3{margin:0 0 12px;font-size:18px}
+    .metric{background:#111d2d;border:1px solid #223249;border-radius:18px;padding:12px;margin-bottom:10px}
+    .metric small{display:block;color:#97adc2}
+    .metric strong{display:block;margin-top:6px;font-size:24px}
+    .status-text,.theory li{color:#d7e6f4;line-height:1.65;font-size:14px}
+    .theory li{margin-bottom:9px}
+    .legend{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+    .pill{display:flex;align-items:center;gap:8px;background:#101b2b;border:1px solid #223249;border-radius:14px;padding:8px 10px;font-size:12px;color:#d8e8f6}
+    .dot{width:12px;height:12px;border-radius:999px}
+    .overlay{position:absolute;inset:0;background:rgba(2,6,23,.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+    .overlay.show{display:flex}
+    .quiz-box{width:100%;max-width:760px;background:#0d1726;border:1px solid rgba(34,211,238,.3);border-radius:28px;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+    .quiz-box small{display:inline-block;text-transform:uppercase;letter-spacing:.22em;color:#7dd3fc;font-weight:700;font-size:11px}
+    .quiz-box h3{font-size:22px;margin:12px 0 16px}
+    .answer{width:100%;text-align:left;background:#111d2d;color:#fff;border:1px solid #223249;border-radius:16px;padding:14px 16px;margin-top:10px;font-weight:700;cursor:pointer}
+    .answer.correct{border-color:#22c55e;background:rgba(34,197,94,.12)}
+    .answer.wrong{border-color:#f43f5e;background:rgba(244,63,94,.12)}
+    .footer-note{color:#93c5fd;font-size:12px;margin-top:14px}
+    .float-text{position:absolute;padding:8px 12px;border-radius:999px;font-weight:800;font-size:13px;pointer-events:none;background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.25);box-shadow:0 10px 20px rgba(0,0,0,.2);animation:floatUp 1s ease-out forwards;z-index:50}
+    .float-text.atp{color:#fde047}.float-text.na{color:#fda4af}.float-text.k{color:#86efac}
+    @keyframes floatUp{0%{opacity:0;transform:translateY(8px) scale(.95)}15%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1.02)}}
+    .controls-wrap{margin-top:12px}
+    .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px}
+    .control-btn{border:1px solid #28425f;background:#10233b;color:#fff;border-radius:14px;min-height:42px;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;user-select:none}
+    .control-label{margin-top:6px;font-size:11px;color:#9ecae1}
+    .sound-note{margin-top:8px;font-size:12px;color:#9ecae1}
+    @media (max-width:1000px){
+      .controls-wrap{position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;background:rgba(13,23,38,.92);backdrop-filter:blur(8px);border:1px solid #223249;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+      .controls-wrap h3,.controls-wrap .control-label,.controls-wrap .sound-note{display:none}
+      body{padding-bottom:110px}
+    }
+    @media (min-width:1001px){.controls-wrap{display:none}}
+  </style>
+</head>
+<body>
+<div class="page">
+  <section class="hero">
+    <small>Simulação biomédica interativa</small>
+    <h1>Missão Membrana</h1>
+    <p>Agora com <b>3 fases</b> separadas. Só a área do jogo se move; o painel lateral e o restante da tela ficam fixos.</p>
+    <p>No computador use setas ou A/D, espaço e E. No celular use os botões na tela.</p>
+  </section>
+
+  <section class="layout">
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Ambiente experimental</h2>
+            <p>Protocolo: restauração do equilíbrio eletroquímico transmembrana</p>
+          </div>
+          <button class="btn primary" id="resetBtn">Reiniciar protocolo</button>
+        </div>
+
+        <div class="phasebar">
+          <div class="phase-chip active" id="chip1">Fase 1 · ATP</div>
+          <div class="phase-chip" id="chip2">Fase 2 · Na⁺</div>
+          <div class="phase-chip" id="chip3">Fase 3 · K⁺ + Quiz</div>
+        </div>
+
+        <div class="world-shell" id="worldShell">
+          <div class="world" id="world">
+            <div class="bg-grid"></div>
+            <div class="overlay" id="quizOverlay">
+              <div class="quiz-box">
+                <small>Validação científica</small>
+                <h3 id="quizQuestion"></h3>
+                <div id="quizAnswers"></div>
+                <div id="quizFooter"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card controls-wrap" style="padding:12px 14px;">
+        <h3>Controles de toque</h3>
+        <div class="controls">
+          <div class="control-btn" id="leftBtn">◀</div>
+          <div class="control-btn" id="jumpBtn">▲</div>
+          <div class="control-btn" id="rightBtn">▶</div>
+          <div class="control-btn" id="actionBtn">E</div>
+        </div>
+        <div class="control-label">Esquerda, pulo, direita e interação.</div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h3>Painel biomédico</h3>
+        <div class="metric"><small>Fase atual</small><strong id="phaseName">Fase 1</strong></div>
+        <div class="metric"><small>ATP coletado</small><strong id="atpCount">0/3</strong></div>
+        <div class="metric"><small>Na⁺ removidos</small><strong id="naCount" style="color:#fda4af;">0/3</strong></div>
+        <div class="metric"><small>K⁺ reinseridos</small><strong id="kCount" style="color:#86efac;">0/2</strong></div>
+        <div class="metric"><small>Estado da bomba</small><strong id="pumpMetric" style="font-size:22px;">Aguardando energia</strong></div>
+
+        <div class="legend">
+          <div class="pill"><span class="dot" style="background:#facc15"></span> ATP</div>
+          <div class="pill"><span class="dot" style="background:#f43f5e"></span> Na⁺</div>
+          <div class="pill"><span class="dot" style="background:#10b981"></span> K⁺</div>
+          <div class="pill"><span class="dot" style="background:#c026d3"></span> Risco tóxico</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Status do protocolo</h3>
+        <div class="status-text" id="storyText"></div>
+      </div>
+
+      <div class="card">
+        <h3>Base teórica</h3>
+        <ul class="theory">
+          <li>Fase 1: coletar ATP para energizar a bomba.</li>
+          <li>Fase 2: remover 3 íons de sódio da célula.</li>
+          <li>Fase 3: reinserir 2 íons de potássio e responder ao quiz.</li>
+        </ul>
+      </div>
+    </aside>
+  </section>
+</div>
+
+<script>
+const phases = [
+  {
+    id:1, name:"Fase 1 · Coleta de ATP", story:"Colete 3 ATP e vá até a bomba para ativar o sistema.",
+    worldWidth:1800, startX:50,
+    platforms:[{x:0,y:500,w:1800,h:60,type:"ground"},{x:180,y:400,w:170,h:18,type:"platform"},{x:420,y:340,w:180,h:18,type:"platform"},{x:720,y:380,w:170,h:18,type:"platform"},{x:980,y:320,w:200,h:18,type:"platform"},{x:1280,y:370,w:180,h:18,type:"platform"}],
+    atp:[{id:"a1",x:240,y:355},{id:"a2",x:500,y:295},{id:"a3",x:1060,y:275}],
+    sodium:[], potassium:[],
+    hazards:[{id:"h1",x:690,y:478,w:120,h:22,label:"Vazamento tóxico"}],
+    decor:[{type:"monitor",x:300,y:425,w:70,h:50},{type:"tube",x:890,y:412,w:24,h:68}],
+    pump:{x:1540,y:180}
+  },
+  {
+    id:2, name:"Fase 2 · Expulsão de Na⁺", story:"Com a bomba ativada, remova 3 íons Na⁺.",
+    worldWidth:1800, startX:50,
+    platforms:[{x:0,y:500,w:1800,h:60,type:"ground"},{x:200,y:390,w:180,h:18,type:"platform"},{x:500,y:330,w:200,h:18,type:"platform"},{x:850,y:375,w:180,h:18,type:"platform"},{x:1180,y:320,w:220,h:18,type:"platform"}],
+    atp:[],
+    sodium:[{id:"na1",x:610,y:458},{id:"na2",x:990,y:458},{id:"na3",x:1330,y:458}],
+    potassium:[],
+    hazards:[{id:"h1",x:760,y:478,w:120,h:22,label:"Descarga iônica"}],
+    decor:[{type:"monitor",x:420,y:425,w:72,h:52},{type:"tube",x:1140,y:410,w:24,h:70}],
+    pump:{x:1540,y:180}
+  },
+  {
+    id:3, name:"Fase 3 · Reposição de K⁺", story:"Reintroduza 2 íons K⁺ e finalize com o quiz científico.",
+    worldWidth:1800, startX:50,
+    platforms:[{x:0,y:500,w:1800,h:60,type:"ground"},{x:170,y:390,w:180,h:18,type:"platform"},{x:440,y:330,w:190,h:18,type:"platform"},{x:760,y:380,w:170,h:18,type:"platform"},{x:1080,y:320,w:220,h:18,type:"platform"}],
+    atp:[],
+    sodium:[],
+    potassium:[{id:"k1",x:560,y:458},{id:"k2",x:1190,y:458}],
+    hazards:[{id:"h1",x:860,y:478,w:120,h:22,label:"Vazamento tóxico"}],
+    decor:[{type:"monitor",x:330,y:425,w:70,h:50},{type:"tube",x:980,y:410,w:24,h:70}],
+    pump:{x:1540,y:180}
+  }
+];
+
+const quiz = [
+  {q:"A bomba de sódio e potássio realiza qual tipo de transporte?",options:["Difusão simples","Transporte ativo","Osmose","Difusão facilitada"],correct:"Transporte ativo"},
+  {q:"Qual molécula fornece energia para a bomba funcionar?",options:["Glicose","ATP","DNA","Água"],correct:"ATP"},
+  {q:"Quantos íons de sódio saem da célula por ciclo?",options:["1","2","3","4"],correct:"3"},
+  {q:"Quantos íons de potássio entram na célula por ciclo?",options:["1","2","3","4"],correct:"2"},
+  {q:"Em qual estrutura a bomba se localiza?",options:["Núcleo","Mitocôndria","Membrana plasmática","Ribossomo"],correct:"Membrana plasmática"}
+];
+
+const PLAYER_W=46, PLAYER_H=74, GRAVITY=0.95, MOVE_SPEED=4.7, JUMP_POWER=15.4;
+const state={
+  phaseIndex:0,
+  player:{x:50,y:350,vx:0,vy:0,onGround:false,facing:1},
+  keys:{left:false,right:false,up:false},
+  usedATP:false, story:"", gameState:"playing", quizVisible:false, quizIndex:0, quizScore:0, quizAnswered:false, selectedAnswer:"",
+  atp:[], sodium:[], potassium:[]
+};
+
+const world=document.getElementById("world");
+const worldShell=document.getElementById("worldShell");
+const quizOverlay=document.getElementById("quizOverlay");
+let playerEl=null, animationFrame=null;
+
+const audioState={ctx:null, enabled:false, lastSpeech:""};
+function ensureAudio(){
+  if(audioState.enabled) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return;
+  audioState.ctx = audioState.ctx || new Ctx();
+  if(audioState.ctx.state === "suspended") audioState.ctx.resume();
+  audioState.enabled = true;
+}
+function beep(freq=440,duration=0.12,type="sine",volume=0.03){
+  try{
+    ensureAudio();
+    if(!audioState.ctx) return;
+    const ctx = audioState.ctx;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type; osc.frequency.value = freq; gain.gain.value = volume;
+    osc.connect(gain); gain.connect(ctx.destination);
+    const now = ctx.currentTime;
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.start(now); osc.stop(now + duration);
+  }catch(e){}
+}
+function playCollectSound(){ beep(740,0.08,"triangle",0.04); setTimeout(()=>beep(980,0.1,"triangle",0.035),70); }
+function playWinSound(){ beep(523,0.12,"sine",0.05); setTimeout(()=>beep(659,0.12,"sine",0.05),110); setTimeout(()=>beep(784,0.18,"sine",0.05),220); }
+function playFailSound(){ beep(260,0.14,"sawtooth",0.04); setTimeout(()=>beep(180,0.18,"sawtooth",0.04),120); }
+function speakStatus(text){
+  if(!("speechSynthesis" in window) || !text || audioState.lastSpeech===text) return;
+  audioState.lastSpeech=text;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="pt-BR"; u.rate=1; u.pitch=1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function showFloatText(text, x, y, type="atp"){
+  const el = document.createElement("div");
+  el.className = `float-text ${type}`;
+  el.textContent = text;
+  el.style.left = x + "px";
+  el.style.top = y + "px";
+  world.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+function currentPhase(){ return phases[state.phaseIndex]; }
+function collides(ax,ay,aw,ah,bx,by,bw,bh){ return ax+aw>bx && ax<bx+bw && ay+ah>by && ay<by+bh; }
+
+function buildPlayer(){
+  if(playerEl) playerEl.remove();
+  playerEl=document.createElement("div");
+  playerEl.className="player";
+  playerEl.innerHTML='<div class="hair"></div><div class="head"></div><div class="arm-l"></div><div class="arm-r"></div><div class="coat"></div><div class="shirt"></div><div class="badge"></div><div class="leg-l"></div><div class="leg-r"></div>';
+  world.appendChild(playerEl);
+}
+function renderWorld(){
+  const p = currentPhase();
+  world.innerHTML = '<div class="bg-grid"></div><div class="overlay" id="quizOverlay"><div class="quiz-box"><small>Validação científica</small><h3 id="quizQuestion"></h3><div id="quizAnswers"></div><div id="quizFooter"></div></div></div>';
+  world.style.width = p.worldWidth + "px";
+  worldShell.scrollLeft = 0;
+  p.platforms.forEach(obj=>{
+    const el=document.createElement("div");
+    el.className=obj.type==="ground"?"ground":"platform";
+    Object.assign(el.style,{left:obj.x+"px",top:obj.y+"px",width:obj.w+"px",height:obj.h+"px"});
+    world.appendChild(el);
+  });
+  p.decor.forEach(d=>{
+    const el=document.createElement("div");
+    el.className="decor "+d.type;
+    Object.assign(el.style,{left:d.x+"px",top:d.y+"px",width:d.w+"px",height:d.h+"px"});
+    world.appendChild(el);
+  });
+  p.hazards.forEach(h=>{
+    const el=document.createElement("div");
+    el.className="hazard";
+    Object.assign(el.style,{left:h.x+"px",top:h.y+"px",width:h.w+"px",height:h.h+"px"});
+    el.textContent=h.label;
+    world.appendChild(el);
+  });
+  const pump=document.createElement("div");
+  pump.className="pump";
+  pump.style.left = p.pump.x + "px";
+  pump.style.top = p.pump.y + "px";
+  pump.innerHTML = '<div class="tag">Equipamento biomolecular</div><h3>Na⁺/K⁺ ATPase</h3><p>Use E para ativar ou concluir a fase no terminal da bomba.</p><div class="state waiting" id="pumpState">Aguardando ATP</div>';
+  world.appendChild(pump);
+
+  buildPlayer();
+  window.quizOverlay = document.getElementById("quizOverlay");
+  drawItems();
+}
+function drawItems(){
+  world.querySelectorAll(".dynamic-item,.checkpoint").forEach(el=>el.remove());
+  state.atp.forEach(item=>{
+    const el=document.createElement("div");
+    el.className="item atp dynamic-item"; el.style.left=item.x+"px"; el.style.top=item.y+"px"; el.textContent="ATP"; world.appendChild(el);
+  });
+  state.sodium.forEach(item=>{
+    const el=document.createElement("div");
+    el.className="item na dynamic-item"; el.style.left=item.x+"px"; el.style.top=item.y+"px"; el.textContent="Na⁺"; world.appendChild(el);
+  });
+  state.potassium.forEach(item=>{
+    const el=document.createElement("div");
+    el.className="item k dynamic-item"; el.style.left=item.x+"px"; el.style.top=item.y+"px"; el.textContent="K⁺"; world.appendChild(el);
+  });
+}
+function updatePhaseChips(){
+  for(let i=1;i<=3;i++){
+    const el=document.getElementById("chip"+i);
+    el.className="phase-chip";
+    if(i-1 < state.phaseIndex) el.classList.add("done");
+    if(i-1 === state.phaseIndex) el.classList.add("active");
+  }
+}
+function updateHud(){
+  const p=currentPhase();
+  document.getElementById("phaseName").textContent = p.name;
+  document.getElementById("atpCount").textContent = `${state.atp.length===0 && p.id>1 ? 3 : 3 - state.atp.length}/3`;
+  document.getElementById("naCount").textContent = `${state.phaseIndex>1 ? 3 : 3 - state.sodium.length}/3`;
+  document.getElementById("kCount").textContent = `${state.phaseIndex>2 ? 2 : 2 - state.potassium.length}/2`;
+  document.getElementById("pumpMetric").textContent = state.usedATP ? "Ativada com ATP" : "Aguardando energia";
+  document.getElementById("storyText").textContent = state.story;
+  const ps=document.getElementById("pumpState");
+  if(ps){
+    ps.textContent=state.usedATP?"Sistema energizado":"Aguardando ATP";
+    ps.className="state "+(state.usedATP?"on":"waiting");
+  }
+  updatePhaseChips();
+}
+function updatePlayer(){
+  playerEl.style.left = state.player.x + "px";
+  playerEl.style.top = state.player.y + "px";
+  playerEl.style.transform = `scaleX(${state.player.facing})`;
+  const viewport = worldShell.clientWidth || 420;
+  const target = Math.max(0, Math.min(state.player.x - viewport * 0.35, currentPhase().worldWidth - viewport));
+  worldShell.scrollLeft = target;
+}
+function renderQuiz(){
+  quizOverlay.classList.toggle("show", state.quizVisible);
+  if(!state.quizVisible) return;
+  const q=quiz[state.quizIndex];
+  document.getElementById("quizQuestion").textContent=q.q;
+  const answers=document.getElementById("quizAnswers");
+  const footer=document.getElementById("quizFooter");
+  answers.innerHTML=""; footer.innerHTML="";
+  q.options.forEach(option=>{
+    const btn=document.createElement("button");
+    btn.className="answer";
+    if(state.quizAnswered&&option===q.correct) btn.classList.add("correct");
+    if(state.quizAnswered&&option===state.selectedAnswer&&option!==q.correct) btn.classList.add("wrong");
+    btn.textContent=option;
+    btn.onclick=()=>answerQuiz(option);
+    answers.appendChild(btn);
+  });
+  if(state.quizAnswered){
+    const note=document.createElement("div");
+    note.className="footer-note";
+    note.innerHTML=`Resposta correta: <b>${q.correct}</b>`;
+    footer.appendChild(note);
+    const nextBtn=document.createElement("button");
+    nextBtn.className="btn primary";
+    nextBtn.style.marginTop="12px";
+    nextBtn.textContent=state.quizIndex<quiz.length-1?"Próxima pergunta":"Finalizar";
+    nextBtn.onclick=nextQuiz;
+    footer.appendChild(nextBtn);
+  }
+}
+function updateAll(){ drawItems(); updateHud(); updatePlayer(); renderQuiz(); }
+
+function loadPhase(index){
+  state.phaseIndex=index;
+  const p=currentPhase();
+  state.player={x:p.startX,y:350,vx:0,vy:0,onGround:false,facing:1};
+  state.story=p.story;
+  if(index===0){ state.atp=JSON.parse(JSON.stringify(p.atp)); state.sodium=[]; state.potassium=[]; state.usedATP=false; }
+  if(index===1){ state.atp=[]; state.sodium=JSON.parse(JSON.stringify(p.sodium)); state.potassium=[]; state.usedATP=true; }
+  if(index===2){ state.atp=[]; state.sodium=[]; state.potassium=JSON.parse(JSON.stringify(p.potassium)); state.usedATP=true; }
+  renderWorld();
+  updateAll();
+}
+function nextPhase(){
+  if(state.phaseIndex < 2){
+    loadPhase(state.phaseIndex + 1);
+    speakStatus("Próxima fase");
+  } else {
+    state.story="Equilíbrio restaurado. Responda ao quiz final.";
+    state.quizVisible=true;
+    speakStatus("Chegou ao quiz final");
+    updateAll();
+  }
+}
+function answerQuiz(option){
+  if(state.quizAnswered) return;
+  state.selectedAnswer=option; state.quizAnswered=true;
+  if(option===quiz[state.quizIndex].correct) state.quizScore++;
+  renderQuiz();
+}
+function nextQuiz(){
+  if(state.quizIndex<quiz.length-1){
+    state.quizIndex++; state.quizAnswered=false; state.selectedAnswer=""; renderQuiz();
+  } else {
+    state.quizVisible=false; state.gameState="won";
+    state.story=`Protocolo concluído com sucesso. Resultado do quiz: ${state.quizScore}/${quiz.length}.`;
+    playWinSound(); speakStatus("Você ganhou");
+    updateAll();
+  }
+}
+function interact(){
+  if(state.quizVisible||state.gameState!=="playing") return;
+  const p = currentPhase();
+  const nearPump = state.player.x > p.pump.x - 40;
+  if(!nearPump){
+    speakStatus("Vá até a bomba");
+    return;
+  }
+  if(state.phaseIndex===0){
+    if(state.atp.length===0){
+      state.usedATP=true;
+      state.story="ATP suficiente coletado. Bomba ativada com sucesso.";
+      speakStatus("Fase concluída");
+      setTimeout(nextPhase, 400);
+      updateAll();
+    } else {
+      state.story="Ainda falta coletar ATP.";
+      speakStatus("Falta coletar ATP");
+      updateAll();
+    }
+    return;
+  }
+  if(state.phaseIndex===1){
+    if(state.sodium.length===0){
+      state.story="Sódio removido com sucesso.";
+      speakStatus("Fase concluída");
+      setTimeout(nextPhase, 400);
+      updateAll();
+    } else {
+      state.story="Ainda faltam íons de sódio.";
+      speakStatus("Falta coletar sódio");
+      updateAll();
+    }
+    return;
+  }
+  if(state.phaseIndex===2){
+    if(state.potassium.length===0){
+      nextPhase();
+    } else {
+      state.story="Ainda faltam íons de potássio.";
+      speakStatus("Falta coletar potássio");
+      updateAll();
+    }
+  }
+}
+function resetGame(){
+  state.quizVisible=false; state.quizIndex=0; state.quizScore=0; state.quizAnswered=false; state.selectedAnswer=""; state.gameState="playing";
+  loadPhase(0);
+}
+function step(){
+  if(state.gameState==="playing"&&!state.quizVisible){
+    const p = currentPhase();
+    let vx=0;
+    if(state.keys.left) vx=-MOVE_SPEED;
+    if(state.keys.right) vx=MOVE_SPEED;
+    let vy=state.player.vy+GRAVITY;
+    let nextX=Math.max(0,Math.min(p.worldWidth-PLAYER_W,state.player.x+vx));
+    let nextY=state.player.y+vy;
+    let onGround=false;
+
+    for(const plat of p.platforms){
+      const horizontalHit=nextX+PLAYER_W>plat.x&&nextX<plat.x+plat.w;
+      const wasAbove=state.player.y+PLAYER_H<=plat.y;
+      const willBelowTop=nextY+PLAYER_H>=plat.y;
+      if(horizontalHit&&wasAbove&&willBelowTop&&vy>=0){
+        nextY=plat.y-PLAYER_H; vy=0; onGround=true;
+      }
+    }
+    if(state.keys.up&&state.player.onGround){ vy=-JUMP_POWER; onGround=false; }
+
+    for(const h of p.hazards){
+      if(collides(nextX,nextY,PLAYER_W,PLAYER_H,h.x,h.y,h.w,h.h)){
+        state.story="Contato com área tóxica. Retornando ao início da fase.";
+        state.player={x:p.startX,y:350,vx:0,vy:0,onGround:false,facing:1};
+        playFailSound(); speakStatus("Você perdeu");
+        updateAll(); animationFrame=requestAnimationFrame(step); return;
+      }
+    }
+
+    state.player={x:nextX,y:nextY,vx,vy,onGround,facing:vx===0?state.player.facing:(vx>0?1:-1)};
+
+    if(state.phaseIndex===0){
+      state.atp=state.atp.filter(item=>{
+        const hit=collides(state.player.x,state.player.y,PLAYER_W,PLAYER_H,item.x,item.y,24,24);
+        if(hit){
+          state.story="ATP coletado. Continue até pegar todos e vá para a bomba.";
+          playCollectSound(); speakStatus("ATP coletado"); showFloatText("+1 ATP", item.x - 8, item.y - 10, "atp");
+        }
+        return !hit;
+      });
+    }
+    if(state.phaseIndex===1){
+      state.sodium=state.sodium.filter(item=>{
+        const touch=collides(state.player.x,state.player.y,PLAYER_W,PLAYER_H,item.x-8,item.y-8,40,40);
+        if(touch){
+          state.story=`Na⁺ removido com sucesso. Restam ${state.sodium.length-1}.`;
+          playCollectSound(); speakStatus("Sódio coletado"); showFloatText("Na⁺ removido", item.x - 10, item.y - 12, "na");
+        }
+        return !touch;
+      });
+    }
+    if(state.phaseIndex===2){
+      state.potassium=state.potassium.filter(item=>{
+        const touch=collides(state.player.x,state.player.y,PLAYER_W,PLAYER_H,item.x-8,item.y-8,40,40);
+        if(touch){
+          state.story=`K⁺ reinserido com sucesso. Restam ${state.potassium.length-1}.`;
+          playCollectSound(); speakStatus("Potássio coletado"); showFloatText("K⁺ reinserido", item.x - 10, item.y - 12, "k");
+        }
+        return !touch;
+      });
+    }
+
+    updateAll();
+  }
+  animationFrame=requestAnimationFrame(step);
+}
+
+function bindHold(id,keyName){
+  const el=document.getElementById(id); if(!el) return;
+  const start=e=>{e.preventDefault(); ensureAudio(); state.keys[keyName]=true};
+  const end=e=>{e.preventDefault(); state.keys[keyName]=false};
+  el.addEventListener("touchstart",start,{passive:false});
+  el.addEventListener("touchend",end,{passive:false});
+  el.addEventListener("touchcancel",end,{passive:false});
+  el.addEventListener("mousedown",start);
+  el.addEventListener("mouseup",end);
+  el.addEventListener("mouseleave",end);
+}
+document.addEventListener("keydown",e=>{
+  ensureAudio();
+  if(["ArrowLeft","a","A"].includes(e.key)) state.keys.left=true;
+  if(["ArrowRight","d","D"].includes(e.key)) state.keys.right=true;
+  if(["ArrowUp","w","W"," "].includes(e.key)) state.keys.up=true;
+  if(e.key.toLowerCase()==="e") interact();
+});
+document.addEventListener("keyup",e=>{
+  if(["ArrowLeft","a","A"].includes(e.key)) state.keys.left=false;
+  if(["ArrowRight","d","D"].includes(e.key)) state.keys.right=false;
+  if(["ArrowUp","w","W"," "].includes(e.key)) state.keys.up=false;
+});
+bindHold("leftBtn","left"); bindHold("rightBtn","right");
+const jumpBtn=document.getElementById("jumpBtn");
+jumpBtn.addEventListener("touchstart",e=>{e.preventDefault(); ensureAudio(); state.keys.up=true},{passive:false});
+jumpBtn.addEventListener("touchend",e=>{e.preventDefault(); setTimeout(()=>state.keys.up=false,80)},{passive:false});
+jumpBtn.addEventListener("mousedown",()=>{ ensureAudio(); state.keys.up=true; });
+jumpBtn.addEventListener("mouseup",()=>setTimeout(()=>state.keys.up=false,80));
+const actionBtn=document.getElementById("actionBtn");
+actionBtn.addEventListener("touchstart",e=>{e.preventDefault(); ensureAudio(); interact()},{passive:false});
+actionBtn.addEventListener("mousedown",()=>{ ensureAudio(); interact(); });
+document.getElementById("resetBtn").addEventListener("click",resetGame);
+
+loadPhase(0);
+animationFrame=requestAnimationFrame(step);
+</script>
+</body>
+</html>
